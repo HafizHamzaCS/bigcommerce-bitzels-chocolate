@@ -1,0 +1,992 @@
+{{!-- ========= HEAD (fonts only; no MIME errors, no duplicates) ========= --}}
+{{#partial "head"}}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+  {{!-- If you use Adobe Fonts for LeMonde, set a real kit id in theme_settings.adobe_fonts_kit_id --}}
+  {{#if theme_settings.adobe_fonts_kit_id}}
+    <link rel="stylesheet" href="https://use.typekit.net/{{theme_settings.adobe_fonts_kit_id}}.css">
+  {{/if}}
+{{/partial}}
+
+{{!-- ========= START PAGE CONTENT WRAPPER (keeps theme header/footer) ========= --}}
+{{#partial "page"}}
+
+{{!-- ========= PRODUCT JSON (pure JSON only) ========= --}}
+<script type="application/json" id="bc-product-json">
+  {{{JSONstringify product}}}
+</script>
+
+{{!-- ========= SERVER FALLBACKS (invisible & safe) ========= --}}
+<div id="bc-image-fallbacks" style="display:none"
+     data-main="{{getImage product.main_image 'zoom'}}"
+     {{#if product.images}}
+       {{#each product.images}}
+         data-img-{{@index}}="{{getImage this 'zoom'}}"
+       {{/each}}
+     {{/if}}>
+</div>
+
+<div id="bc-cat-fallback" style="display:none">
+  {{#if product.categories}}
+    {{#each product.categories}}
+      <a data-cat href="{{url}}">{{name}}</a>
+    {{/each}}
+  {{/if}}
+</div>
+<div id="bc-breadcrumbs-fallback" style="display:none">
+  {{#each breadcrumbs}}
+    {{#if url}}<a data-crumb href="{{url}}">{{name}}</a>{{/if}}
+  {{/each}}
+</div>
+
+<!-- ========= HTML CSS CODE ========= -->
+<style>
+/* ===============================
+   PRODUCT PAGE — CONSOLIDATED CSS
+   =============================== */
+
+/* Design tokens */
+:root {
+  /* Match the theme/header container */
+  --site-max: 1600px;                 /* match header .psdc-container */
+
+  /* Side padding for the whole product section & tabs */
+  --site-pad: clamp(20px, 4vw, 32px); /* side gaps like header */
+  --brand-brown: #4a352b;             /* button/text color */
+  --stroke: #d7cdc6;                  /* soft line color for pills */
+
+  /* Gap between left & right columns */
+  --grid-gap: clamp(24px, 3vw, 40px);
+
+  /* Featured media caps (prevents giant images) */
+  --media-max-w: 780px;
+  --media-max-h: 560px;
+
+  /* Thumbnail sizing */
+  --thumb-size: 116px;   /* desktop */
+  --thumb-gap: 12px;
+}
+
+/* Base */
+body {
+  font-family: 'Roboto', sans-serif;
+  margin: 0; 
+  color: #333; 
+  line-height: 1.6; 
+  background: #fff;
+}
+
+/* Container (same rule as header) */
+.container {
+  max-width: var(--site-max);
+  margin: 0 auto;
+  padding: 0 var(--site-pad);
+}
+
+/* ===== Layout: two equal columns ===== */
+.product-header {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: var(--grid-gap);
+  align-items: start;
+  margin-top: clamp(12px, 3vw, 32px); /* top gap under header */
+}
+.product-images,
+.product-details { 
+  min-width: 0; 
+}
+
+/* ===== Featured image ===== */
+.main-image,
+#mainImage.main-image {
+  width: min(100%, var(--media-max-w));        /* never wider than cap */
+  max-height: min(72vh, var(--media-max-h));   /* responsive height cap */
+  height: auto;
+  display: block;
+  margin: 0 0 14px 0;                          /* small gap to gallery */
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.1);
+  background: #fff;                              /* helps show the radius */
+}
+
+/* ===== Gallery: SAME width as featured image; clean flex; auto-wrap ===== */
+.product-images .gallery {
+  width: min(100%, var(--media-max-w));
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--thumb-gap);
+  justify-content: flex-start;
+}
+.product-images .gallery img {
+  flex: 0 0 var(--thumb-size);
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  object-fit: contain;
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color .15s ease;
+}
+.product-images .gallery img:hover,
+.product-images .gallery img.active { 
+  border-color: #8b4513; 
+}
+
+/* ===== Right column: tidy rhythm ===== */
+.product-title {
+  font-family: 'Le Monde Livre', 'Times New Roman', serif;
+  font-size: clamp(24px, 2.4vw, 36px);
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+.product-price { 
+  font-size: 20px; 
+  margin: 8px 0 12px; 
+  color: #000; 
+}
+.product-description { 
+  font-size: 15px; 
+  color: #5a5a5a; 
+  margin: 12px 0 16px; 
+}
+
+.action-row { 
+  display: flex; 
+  align-items: center; 
+  gap: 14px; 
+  margin: 12px 0 16px; 
+  flex-wrap: wrap; 
+}
+.quantity {
+  display: flex; 
+  align-items: center; 
+  gap: 10px;
+  border: 1px solid var(--stroke);
+  border-radius: 999px;
+  padding: 4px 8px;
+  background: #fff;
+}
+.quantity button {
+  width: 36px; 
+  height: 36px;
+  border: 1px solid var(--stroke);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--brand-brown);
+  font-weight: 600;
+  line-height: 1;
+  display: flex; 
+  align-items: center; 
+  justify-content: center;
+  cursor: pointer;
+}
+.quantity input {
+  width: 44px;
+  text-align: center;
+  border: 0; 
+  background: transparent;
+  font-weight: 500;
+  color: #333;
+  padding: 0; 
+  margin: 0;
+}
+
+/* CTA buttons */
+.add-to-cart, 
+.add-to-wishlist {
+  background: var(--brand-brown); 
+  color: #fff; 
+  border: 1.5px solid var(--brand-brown);
+  padding: 12px 22px; 
+  border-radius: 999px;
+  cursor: pointer; 
+  display: inline-flex; 
+  align-items: center; 
+  justify-content: center; 
+  gap: 8px;
+  min-height: 48px;
+}
+.add-to-wishlist { 
+  background: transparent; 
+  color: var(--brand-brown); 
+}
+.add-to-wishlist:hover { 
+  background: var(--brand-brown); 
+  color: #fff; 
+}
+.add-to-wishlist::before {
+  content: "\f004"; 
+  font-family: "Font Awesome 6 Free"; 
+  font-weight: 900;
+}
+.add-to-cart:hover { 
+  filter: brightness(.95); 
+}
+.quantity button:hover { 
+  border-color: var(--brand-brown); 
+}
+
+.product-info > p { 
+  margin: 10px 0; 
+}
+.availability span { 
+  color: #d60000; 
+  font-weight: 600; 
+}
+.share { 
+  display: flex; 
+  align-items: center; 
+  gap: 10px; 
+  margin: 16px 0; 
+}
+.share i {
+  font-size: 18px; 
+  color: #666; 
+  cursor: pointer;
+  background: #f0f0f0; 
+  border-radius: 50%; 
+  padding: 8px;
+}
+
+/* ===== Tabs ===== */
+.product-information {
+  margin-top: 28px;
+  padding: 0 var(--site-pad);
+  max-width: var(--site-max);
+  margin-left: auto; 
+  margin-right: auto;
+}
+.accordion-item { 
+  margin: 0; 
+}
+.section-title {
+  font-family: 'Le Monde Livre', 'Times New Roman', serif;
+  font-size: 24px; 
+  line-height: 1.25;
+  display: flex; 
+  align-items: center; 
+  cursor: pointer;
+  padding: 18px 0; 
+  margin: 0;
+  border-bottom: 1px solid #e6e6e6;
+}
+.section-title .chevron { 
+  margin-left: auto; 
+}
+.accordion-content { 
+  display: none; 
+  padding: 14px 0 18px; 
+  color: #555; 
+}
+.accordion-content.active { 
+  display: block; 
+}
+
+/* ===== Inline status ===== */
+.bc-cart-status { 
+  margin-top: 8px; 
+  font-size: 13px; 
+  min-height: 1em; 
+}
+.bc-cart-status--ok { 
+  color: #05603a; 
+}
+.bc-cart-status--err { 
+  color: #b42318; 
+}
+@keyframes bcspin { 
+  to { 
+    transform: rotate(360deg); 
+  } 
+}
+
+/* ===== Variant options — Modern Layout ===== */
+.product-options { 
+  margin: 12px 0 16px; 
+}
+.product-options .form-field { 
+  margin-bottom: 16px; 
+}
+.product-options .form-label { 
+  font-family: 'Le Monde Livre', 'Times New Roman', serif; 
+  font-weight: 500; 
+  margin-bottom: 8px; 
+  display: block; 
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #555;
+}
+.product-options .option-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.product-options .option-radio {
+  position: relative;
+}
+.product-options input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.product-options .radio-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  background: #f8f8f8;
+  border: 1px solid var(--stroke);
+  border-radius: 24px;
+  font-family: 'Roboto', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #666;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 40px;
+  text-align: center;
+  white-space: nowrap;
+}
+.product-options input[type="radio"]:checked + .radio-label {
+  background: var(--brand-brown);
+  border-color: var(--brand-brown);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(74, 53, 43, 0.2);
+}
+.product-options .radio-label:hover {
+  border-color: var(--brand-brown);
+  background: rgba(74, 53, 43, 0.05);
+  color: var(--brand-brown);
+}
+
+/* Color swatch support (if label matches common colors) */
+.product-options .radio-label.color-swatch {
+  min-width: 32px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 0;
+  position: relative;
+}
+.product-options .radio-label.color-swatch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.product-options input[type="radio"]:checked + .radio-label.color-swatch::after {
+  opacity: 1;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 1280px) { 
+  :root { 
+    --media-max-w: 720px; 
+  } 
+}
+@media (max-width: 1024px) { 
+  :root { 
+    --media-max-w: 680px; 
+    --media-max-h: 520px; 
+  } 
+}
+@media (max-width: 820px) { 
+  :root { 
+    --thumb-size: 100px; 
+  } 
+  .product-options .radio-label {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 768px) { 
+  .product-header { 
+    grid-template-columns: 1fr; 
+    row-gap: 18px; 
+  } 
+  :root { 
+    --thumb-size: 96px; 
+  } 
+  .product-options .option-group {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 560px) { 
+  .action-row > * { 
+    flex: 1 1 100%; 
+  } 
+  .product-options .radio-label {
+    flex: 1;
+    min-width: auto;
+  }
+}
+@media (max-width: 380px) { 
+  :root { 
+    --thumb-size: 86px; 
+  } 
+}
+body.type-product .container,
+body.type-product .product-information {
+  max-width: var(--site-max) !important;
+  margin: 0 auto !important;
+  padding-left: var(--site-pad) !important;
+  padding-right: var(--site-pad) !important;
+}
+.product-information { 
+  padding: 0 !important; 
+}
+</style>
+
+<div class="container">
+  <div class="product-header">
+    <div class="product-images">
+      <!-- Placeholder src will be replaced dynamically -->
+      <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" class="main-image" id="mainImage">
+      <div class="gallery">
+        {{#if product.images}}
+          {{#each product.images}}
+            <img src="{{getImage this 'thumbnail'}}" data-image="{{getImage this 'zoom'}}" alt="{{this.alt}}" onclick="swapImage(this)" {{#if @first}}class="active"{{/if}}>
+          {{/each}}
+        {{else}}
+          <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" onclick="swapImage(this)">
+          <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" onclick="swapImage(this)">
+          <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" onclick="swapImage(this)">
+        {{/if}}
+      </div>
+    </div>
+    <div class="product-details">
+      <h1 class="product-title"></h1>
+      <p class="product-price"></p>
+      <p class="product-description"></p>
+
+      {{!-- Render variant options using modern radio buttons --}}
+      {{#if product.options}}
+      <div class="product-options">
+        {{#each product.options}}
+          <div class="form-field">
+            <label class="form-label">{{display_name}}</label>
+            <div class="option-group">
+              {{#each values}}
+                <div class="option-radio">
+                  <input type="radio" name="attribute[{{../id}}]" value="{{id}}" id="opt-{{../id}}-{{id}}" {{#if @first}}checked{{/if}}>
+                  <label for="opt-{{../id}}-{{id}}" class="radio-label {{#if (or (eq label "Red") (eq label "Blue") (eq label "Green") (eq label "Black") (eq label "White"))}}color-swatch{{/if}}" style="color: {{label}};">{{label}}</label>
+                </div>
+              {{/each}}
+            </div>
+          </div>
+        {{/each}}
+      </div>
+      {{/if}}
+
+      <div class="action-row">
+        <div class="quantity">
+          <button onclick="changeQuantity(-1)">-</button>
+          <input type="number" id="quantity" value="1" min="1">
+          <button onclick="changeQuantity(1)">+</button>
+        </div>
+        <button class="add-to-cart" onclick="addToCart()">Add To Cart</button>
+        <button class="add-to-wishlist" id="wishlistBtn" onclick="toggleWishlist()">Add To Wishlist</button>
+      </div>
+      <div class="product-info">
+        <p class="availability">Availability<br><span></span></p>
+        <div class="share">
+          Share This Product
+          <i class="fab fa-instagram" onclick="share('instagram')"></i>
+          <i class="fab fa-x-twitter" onclick="share('x')"></i>
+          <i class="fab fa-facebook" onclick="share('facebook')"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="product-information">
+    <div class="accordion-item">
+      <h2 class="section-title" onclick="toggleAccordion(this)">Product Information <i class="fas fa-chevron-up chevron"></i></h2>
+      <div class="accordion-content active" id="tab-description"><!-- product.description --></div>
+    </div>
+    <div class="accordion-item">
+      <h2 class="section-title" onclick="toggleAccordion(this)">Ingredients <i class="fas fa-chevron-down chevron"></i></h2>
+      <div class="accordion-content" id="tab-ingredients"><!-- custom field 'Ingredients' --></div>
+    </div>
+    <div class="accordion-item">
+      <h2 class="section-title" onclick="toggleAccordion(this)">Flavors <i class="fas fa-chevron-down chevron"></i></h2>
+      <div class="accordion-content" id="tab-flavors"><!-- custom field 'Flavors' --></div>
+    </div>
+  </div>
+</div>
+
+{{!-- ========= RUNTIME (hydrates your markup; keeps your HTML/CSS/JS intact) ========= --}}
+<script>
+/* ===== Single drop-in controller (gallery + tabs + stock + ATC + helpers + variants) ===== */
+(function() {
+  // Safety guards
+  window.changeBackground = window.changeBackground || function(){};
+  window.Splide = window.Splide || function(){ return { mount:function(){}, on:function(){}, destroy:function(){} }; };
+  window.Theme = window.Theme || {}; 
+  window.Theme.Extensions = window.Theme.Extensions || {};
+
+  // Ensure stencilUtils exists even if only utils is loaded
+  window.stencilUtils = window.stencilUtils || window.utils;
+
+  // Utilities
+  function getProduct() { 
+    try { 
+      return JSON.parse(document.getElementById('bc-product-json').textContent || '{}'); 
+    } catch(e) { 
+      return {}; 
+    } 
+  }
+  function firstParagraph(html) { 
+    if(!html) return ''; 
+    var d = document.createElement('div'); 
+    d.innerHTML = html; 
+    var p = d.querySelector('p'); 
+    var t = (p ? p.textContent : d.textContent).trim(); 
+    return t.length > 400 ? t.slice(0,400).replace(/\s+\S*$/,'') + '…' : t; 
+  }
+  function urlForSize(u, size) { 
+    if(!u) return ''; 
+    u = String(u); 
+    return u.includes('{:size}') ? u.replace('{:size}', size) : u; 
+  }
+  function normUrl(o) { 
+    if(!o) return ''; 
+    if(typeof o === 'string') return o; 
+    var d = o.data || o; 
+    return o.url_zoom || o.url_standard || o.url || o.image_url || (d && (d.zoom_url || d.url_zoom || d.standard_url || d.url || d.gallery_url || d.large_url || d.big_url)) || ''; 
+  }
+  function pickFull(o) { 
+    var base = normUrl(o); 
+    return urlForSize(base, 'zoom') || urlForSize(base, 'large') || urlForSize(base, 'standard') || base || ''; 
+  }
+  function pickThumb(o) { 
+    var base = normUrl(o); 
+    return urlForSize(base, 'thumbnail') || urlForSize(base, 'small') || urlForSize(base, 'gallery') || urlForSize(base, 'standard') || base || ''; 
+  }
+  function ds(key) { 
+    var fb = document.getElementById('bc-image-fallbacks'); 
+    return (fb && fb.dataset && fb.dataset[key]) || ''; 
+  }
+  function ensureStatus(after) { 
+    var el = document.querySelector('.bc-cart-status'); 
+    if(!el) { 
+      el = document.createElement('div'); 
+      el.className = 'bc-cart-status'; 
+      (after && after.parentNode ? after.parentNode.insertBefore(el, after.nextSibling) : document.body.appendChild(el)); 
+    } 
+    return el; 
+  }
+  function buildGallery(images, galleryEl, mainImgEl) {
+    if (!images || images.length === 0) return;
+    galleryEl.innerHTML = '';
+    images.forEach((imgObj, i) => {
+      var fullUrl = pickFull(imgObj);
+      var thumbUrl = pickThumb(imgObj);
+      if (!fullUrl) return;
+      var img = new Image(); 
+      img.loading = 'lazy'; 
+      img.src = thumbUrl; 
+      img.alt = imgObj.alt || `${getProduct().title || 'Image'} ${i+1}`; 
+      img.dataset.image = fullUrl;
+      if(i === 0) img.classList.add('active');
+      img.onclick = () => { 
+        mainImgEl.src = mainImgEl.dataset.zoomImage = fullUrl; 
+        [...galleryEl.querySelectorAll('img')].forEach(im => im.classList.remove('active')); 
+        img.classList.add('active'); 
+      };
+      galleryEl.appendChild(img);
+    });
+    if (galleryEl.children.length <= 1) galleryEl.style.display = 'none';
+    else galleryEl.style.display = 'flex';
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var PRODUCT = getProduct();
+
+    // Title / Price / Descriptions
+    if(PRODUCT.title) { 
+      document.querySelector('.product-title').textContent = PRODUCT.title; 
+      document.title = PRODUCT.title; 
+    }
+    var priceEl = document.querySelector('.product-price'); 
+    var initialPrice = (PRODUCT.price?.with_tax?.formatted || PRODUCT.price?.without_tax?.formatted || '');
+    priceEl.textContent = initialPrice;
+    document.querySelector('.product-description').innerHTML = PRODUCT.description || PRODUCT.summary || firstParagraph(PRODUCT.description);
+    var tabDesc = document.getElementById('tab-description');
+    tabDesc.innerHTML = PRODUCT.description || PRODUCT.summary || '';
+
+    // Stock
+    var availSpan = document.querySelector('.availability span');
+    var label = PRODUCT.availability ? PRODUCT.availability.replace(/<[^>]+>/g, '') : '';
+    var stock = PRODUCT.inventory_level ?? PRODUCT.stock_level ?? (PRODUCT.inventory?.stock_level);
+    if(typeof stock === 'number') label = (stock <= 0) ? 'Out of stock' : (label || 'In stock') + (stock > 0 ? '. ' + stock + ' more left!' : '');
+    availSpan.textContent = label || 'In stock';
+
+    // Tabs + custom fields
+    window.toggleAccordion = function(el) {
+      var content = el.nextElementSibling;
+      var active = content.classList.contains('active');
+      [...document.querySelectorAll('.accordion-content')].forEach(c => c.classList.remove('active'));
+      [...document.querySelectorAll('.section-title .chevron')].forEach(i => { 
+        i.classList.remove('fa-chevron-up'); 
+        i.classList.add('fa-chevron-down'); 
+      });
+      if(!active) { 
+        content.classList.add('active'); 
+        el.querySelector('.chevron').classList.toggle('fa-chevron-down'); 
+        el.querySelector('.chevron').classList.toggle('fa-chevron-up'); 
+      }
+    };
+    if(Array.isArray(PRODUCT.custom_fields)) {
+      var map = PRODUCT.custom_fields.reduce((m, cf) => { 
+        m[cf.name.toLowerCase().replace(/[^a-z0-9]+/g, '')] = cf.value; 
+        return m; 
+      }, {});
+      function setTab(label, html) {
+        if(!html) return;
+        var h = [...document.querySelectorAll('.section-title')].find(h => h.textContent.trim().toLowerCase() === label);
+        if(h && h.nextElementSibling) {
+          var c = h.nextElementSibling; 
+          c.innerHTML = html;
+          if(!c.classList.contains('active')) { 
+            c.classList.add('active'); 
+            h.querySelector('.chevron').classList.toggle('fa-chevron-down'); 
+            h.querySelector('.chevron').classList.toggle('fa-chevron-up'); 
+          }
+        }
+      }
+      setTab('ingredients', map.ingredients || map.ingredient || map.ingredientslist || '');
+      setTab('flavors', map.flavors || map.flavours || map.flavornotes || map.flavournotes || '');
+      var pi = map.productinformation; 
+      if(pi && tabDesc) tabDesc.innerHTML += (tabDesc.innerHTML ? '<br><br>' : '') + pi;
+    }
+
+    // Images
+    var mainImg = document.getElementById('mainImage');
+    var gallery = document.querySelector('.gallery');
+    var imgObj = PRODUCT.main_image || (PRODUCT.images?.[0]);
+    var url = pickFull(imgObj); 
+    if(!url) url = ds('main');
+    var alt = imgObj?.alt || imgObj?.data?.alt || PRODUCT.title || '';
+    if(url) {
+      mainImg.src = mainImg.dataset.zoomImage = url; 
+      mainImg.alt = alt;
+    }
+    // Build initial gallery
+    buildGallery(PRODUCT.images || [], gallery, mainImg);
+
+    // Preserve server-rendered gallery if available and enhance
+    if (gallery.children.length > 0 && !gallery.style.display === 'none') {
+      [...gallery.querySelectorAll('img')].forEach((img, i) => {
+        if (!img.onclick) {
+          img.onclick = () => { 
+            mainImg.src = mainImg.dataset.zoomImage = img.dataset.image || img.src; 
+            [...gallery.querySelectorAll('img')].forEach(im => im.classList.remove('active')); 
+            img.classList.add('active'); 
+          };
+        }
+        if (i === 0) img.classList.add('active');
+      });
+    }
+
+    // Variants — No need for dynamic build since server now renders radios
+    var optWrap = document.querySelector('.product-options');
+
+    // Form for ATC
+    var form = document.createElement('form'); 
+    form.style.display = 'none'; 
+    form.method = 'post'; 
+    form.action = '/cart/add';
+    var pid = document.createElement('input'); 
+    pid.type = 'hidden'; 
+    pid.name = 'product_id'; 
+    pid.value = PRODUCT.id; 
+    form.appendChild(pid);
+    (PRODUCT.options || []).forEach(opt => { 
+      if(opt.values?.length) { 
+        var inp = document.createElement('input'); 
+        inp.type = 'hidden'; 
+        inp.name = `attribute[${opt.id}]`; 
+        inp.value = opt.values[0].id; 
+        form.appendChild(inp); 
+      } 
+    });
+    var qtyHidden = document.createElement('input'); 
+    qtyHidden.type = 'hidden'; 
+    qtyHidden.name = 'qty[]'; 
+    form.appendChild(qtyHidden);
+    document.body.appendChild(form);
+
+    // Current variant ID for wishlist
+    var currentVariantId = PRODUCT.id;
+
+    // Update on option change
+    function updateOptions() {
+      // Update hidden inputs
+      [...document.querySelectorAll('.product-options input[type="radio"]:checked')].forEach(inp => {
+        var hidden = form.querySelector(`[name="${inp.name}"]`);
+        if (hidden) hidden.value = inp.value;
+      });
+      // Build params
+      var params = {};
+      document.querySelectorAll('.product-options input[type="radio"]:checked').forEach(function(ch){
+          params[ch.name] = ch.value;
+      });
+      console.log('Option change params:', params); // Debug log
+      // Serialize params to query string
+      var serializedParams = new URLSearchParams(params).toString();
+      console.log('Serialized params:', serializedParams); // Debug log
+      // Call Stencil API
+      var utilsRef = window.stencilUtils || window.utils;
+      if(utilsRef && utilsRef.api && utilsRef.api.productAttributes && typeof utilsRef.api.productAttributes.optionChange === 'function'){
+          console.log('Calling optionChange API'); // Debug log
+          utilsRef.api.productAttributes.optionChange(PRODUCT.id, serializedParams, function(err, res){
+              console.log('OptionChange callback - err:', err); // Debug log
+              console.log('OptionChange callback - res:', res); // Debug log
+              if(err || !res || !res.data) {
+                console.log('No valid response data'); // Debug log
+                return;
+              }
+              // Update variant ID
+              if(res.data.id) currentVariantId = res.data.id;
+              // Update price
+              var newPriceFormatted = null;
+              if(res.data.price && (res.data.price.with_tax || res.data.price.without_tax)) {
+                var newPrice = res.data.price.with_tax || res.data.price.without_tax;
+                if(newPrice && newPrice.formatted) {
+                  newPriceFormatted = newPrice.formatted;
+                  priceEl.textContent = newPriceFormatted;
+                  console.log('Updated price to:', newPriceFormatted); // Debug log
+                }
+              } else {
+                console.log('No price found in res.data.price'); // Debug log
+                // Try alternative paths
+                if (res.data.product && res.data.product.price) {
+                  var altPrice = res.data.product.price.with_tax || res.data.product.price.without_tax;
+                  if (altPrice && altPrice.formatted) {
+                    newPriceFormatted = altPrice.formatted;
+                    priceEl.textContent = newPriceFormatted;
+                    console.log('Updated price from res.data.product.price to:', newPriceFormatted); // Debug log
+                  }
+                }
+              }
+              // Update images — Handle variant-specific images
+              var variantImages = res.data.images || [];
+              if (variantImages.length > 0) {
+                // Rebuild gallery with variant images
+                buildGallery(variantImages, gallery, mainImg);
+                // Set main image to first variant image
+                var firstVariantImg = variantImages[0];
+                var newMainUrl = pickFull(firstVariantImg);
+                if (newMainUrl) {
+                  mainImg.src = mainImg.dataset.zoomImage = newMainUrl;
+                  mainImg.alt = firstVariantImg.alt || res.data.name || PRODUCT.title || '';
+                }
+              } else {
+                // Fallback to variant main image if no images array
+                var fallbackImgUrl = pickFull(res.data.image);
+                if (fallbackImgUrl && mainImg) {
+                  mainImg.src = mainImg.dataset.zoomImage = fallbackImgUrl;
+                  mainImg.alt = res.data.name || PRODUCT.title || '';
+                  // Try to match in current gallery
+                  var matchingThumb = [...gallery.querySelectorAll('img')].find(img => img.dataset.image === fallbackImgUrl);
+                  if (matchingThumb) {
+                    [...gallery.querySelectorAll('img')].forEach(im => im.classList.remove('active'));
+                    matchingThumb.classList.add('active');
+                  }
+                }
+              }
+              // Update stock/availability
+              var stockLevel = res.data.inventory_level || res.data.stock_level;
+              if(typeof stockLevel === 'number'){
+                  availSpan.textContent = (stockLevel <= 0) ? 'Out of stock' : 'In stock. ' + stockLevel + ' more left!';
+              } else if (res.data.availability) {
+                  availSpan.textContent = res.data.availability.replace(/<[^>]+>/g, '') || 'In stock';
+              }
+          });
+      } else {
+        console.log('Stencil API not available'); // Debug log
+      }
+    }
+    [...document.querySelectorAll('.product-options input[type="radio"]')].forEach(inp => inp.addEventListener('change', updateOptions));
+    updateOptions();
+
+    // ATC
+    var qtyEl = document.getElementById('quantity');
+    function setLoading(btn, on) {
+      if(on) { 
+        btn.dataset.origHtml = btn.innerHTML; 
+        btn.disabled = true; 
+        btn.innerHTML = '<span style="display:inline-block;width:1em;height:1em;border:.15em solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:bcspin .8s linear infinite;margin-right:.5em;vertical-align:-.125em"></span>Adding…'; 
+      }
+      else { 
+        btn.disabled = false; 
+        btn.innerHTML = btn.dataset.origHtml; 
+      }
+    }
+    window.addToCart = function() {
+      var btn = document.querySelector('.add-to-cart');
+      var status = ensureStatus(btn); 
+      status.textContent = ''; 
+      status.className = 'bc-cart-status';
+      qtyHidden.value = Math.max(1, parseInt(qtyEl.value || '1', 10));
+      setLoading(btn, true);
+      var fd = new FormData(form);
+      function ok() { 
+        btn.innerHTML = '✓'; 
+        setTimeout(() => setLoading(btn, false), 900); 
+        status.textContent = 'Added to cart!'; 
+        status.classList.add('bc-cart-status--ok'); 
+      }
+      function err(msg) { 
+        setLoading(btn, false); 
+        status.textContent = msg || 'Unable to add to cart.'; 
+        status.classList.add('bc-cart-status--err'); 
+      }
+      if(stencilUtils?.api?.cart?.itemAdd) { 
+        stencilUtils.api.cart.itemAdd(fd, (e) => { 
+          if(e) { 
+            var errMsg = (e.errors?.join(', ')) || e; 
+            err(errMsg); 
+          } else { 
+            ok(); 
+          } 
+        }); 
+        return false; 
+      }
+      fetch(form.action, {method: 'POST', body: fd}).then(res => {
+        if (!res.ok) throw new Error('Failed to add');
+        return res.json();
+      }).then(p => { 
+        if(p.data?.error) { 
+          err(p.data.error); 
+        } else { 
+          ok(); 
+        } 
+      }).catch(e => { 
+        console.error(e); 
+        err(); 
+        // Fallback submit
+        form.submit(); 
+      });
+      return false;
+    };
+
+    // Wishlist
+    window.toggleWishlist = function() {
+      var btn = document.getElementById('wishlistBtn');
+      var orig = btn.innerHTML;
+      // Get current params
+      var params = {};
+      document.querySelectorAll('.product-options input[type="radio"]:checked').forEach(function(ch){
+          params[ch.name] = ch.value;
+      });
+      var utilsRef = window.stencilUtils || window.utils;
+      btn.innerHTML = '<span style="display:inline-block;width:1em;height:1em;border:.15em solid rgba(74,53,43,.4);border-top-color:#4a352b;border-radius:50%;animation:bcspin .8s linear infinite;margin-right:.5em;vertical-align:-.125em"></span>Adding…';
+      if(utilsRef && utilsRef.api && utilsRef.api.productAttributes && typeof utilsRef.api.productAttributes.optionChange === 'function'){
+          var serializedParams = new URLSearchParams(params).toString();
+          utilsRef.api.productAttributes.optionChange(PRODUCT.id, serializedParams, function(err, res){
+              if(err || !res || !res.data) {
+                  btn.innerHTML = orig;
+                  alert('Error: Unable to process wishlist.');
+                  return;
+              }
+              var pid = res.data.id || PRODUCT.id;
+              var formData = new FormData();
+              formData.append('action', 'add');
+              formData.append('product_id', pid);
+              // Add attributes for modifiers/variants
+              Object.keys(params).forEach(key => formData.append(key, params[key]));
+              fetch('/wishlist.php', {method: 'POST', body: formData})
+                .then(res => {
+                  if (!res.ok) throw new Error('Failed to add');
+                  return res.text();
+                })
+                .then(() => {
+                  btn.innerHTML = 'Added! ✓';
+                  btn.style.background = 'var(--brand-brown)';
+                  btn.style.color = '#fff';
+                  setTimeout(() => {
+                    btn.innerHTML = orig;
+                    btn.style.background = 'transparent';
+                    btn.style.color = 'var(--brand-brown)';
+                  }, 2000);
+                })
+                .catch(e => {
+                  console.error(e);
+                  btn.innerHTML = orig;
+                  btn.style.background = 'transparent';
+                  btn.style.color = 'var(--brand-brown)';
+                  alert('Error adding to wishlist. Please try again.');
+                });
+          });
+      } else {
+          // Fallback
+          var formData = new FormData();
+          formData.append('action', 'add');
+          formData.append('product_id', PRODUCT.id);
+          fetch('/wishlist.php', {method: 'POST', body: formData})
+            .then(res => {
+              if (!res.ok) throw new Error('Failed to add');
+              return res.text();
+            })
+            .then(() => {
+              btn.innerHTML = 'Added! ✓';
+              btn.style.background = 'var(--brand-brown)';
+              btn.style.color = '#fff';
+              setTimeout(() => {
+                btn.innerHTML = orig;
+                btn.style.background = 'transparent';
+                btn.style.color = 'var(--brand-brown)';
+              }, 2000);
+            })
+            .catch(e => {
+              console.error(e);
+              btn.innerHTML = orig;
+              btn.style.background = 'transparent';
+              btn.style.color = 'var(--brand-brown)';
+              alert('Error adding to wishlist. Please try again.');
+            });
+      }
+    };
+
+    // Helpers
+    window.changeQuantity = function(delta) { 
+      var inp = qtyEl; 
+      var v = parseInt(inp.value, 10) || 1; 
+      v += delta; 
+      if(v < 1) v = 1; 
+      inp.value = v; 
+    };
+    window.share = function(platform) { 
+      var url = encodeURIComponent(location.href), 
+          text = encodeURIComponent(document.title); 
+      var sUrl = platform === 'instagram' ? 'https://www.instagram.com/?url=' + url : 
+                 platform === 'x' ? 'https://twitter.com/intent/tweet?text=' + text + '&url=' + url : 
+                 'https://www.facebook.com/sharer/sharer.php?u=' + url; 
+      window.open(sUrl, '_blank'); 
+    };
+    window.swapImage = function(thumb) { 
+      mainImg.src = mainImg.dataset.zoomImage = thumb.dataset.image || thumb.src; 
+      [...gallery.querySelectorAll('img')].forEach(i => i.classList.remove('active')); 
+      thumb.classList.add('active'); 
+    };
+  });
+})();
+</script>
+
+{{/partial}}
+{{> layout/base}}
